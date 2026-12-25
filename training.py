@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 
 class FaceRecognizer:
-    def __init__(self, detector_path="haarcascade_frontalface_default.xml"):
+    def __init__(self, detector_path=cv2.data.haarcascades + "haarcascade_frontalface_default.xml"):
         self.detector = cv2.CascadeClassifier(detector_path)
         self.recognizer = cv2.face.LBPHFaceRecognizer_create()
 
@@ -32,7 +32,7 @@ class FaceRecognizer:
                 for (x, y, w, h) in faces:
                     face_samples.append(image_np[y:y+h, x:x+w])
                     ids.append(label)
-            except (Image.UnidentifiedImageError, cv2.error) as e:
+            except (Image.UnidentifiedImageError, cv2.error, ValueError, IndexError) as e:
                 print(f"Error processing file {image_path}: {e}")
                 continue
 
@@ -68,7 +68,7 @@ class FaceRecognizer:
                     print(f"Predicted Label: {label}, True Label: {test_ids[i]}, Confidence: {confidence}")
 
                     # You can set a threshold for confidence to consider the prediction correct
-                    if confidence < confidence_threshold:
+                    if label == test_ids[i] and confidence < confidence_threshold:
                         correct_predictions += 1
 
                 accuracy = (correct_predictions / len(test_faces)) * 100
@@ -79,6 +79,11 @@ class FaceRecognizer:
                 print(f"Error during prediction: {e}")
         else:
             print("No testing data found or an error occurred.")
+
+def training(data_path):
+    """Return (faces, labels) from a folder of images named like User.1.1.jpg."""
+    return FaceRecognizer().load_images(data_path)
+
 
 if __name__ == "__main__":
     data_path = 'Dataset'  # Replace with your dataset path
@@ -92,18 +97,3 @@ if __name__ == "__main__":
 
     # Test the model
     face_recognizer.test_model(training_model_path, test_data_path)
- except Exception as e:
-            print(f"Error during prediction: {e}")
-    else:
-        print("No testing data found or an error occurred.")
-
-if __name__ == "__main__":
-    data_path = 'Dataset'  # Replace with your dataset path
-    training_model_path = 'Dataset/training.xml'  # Replace with where you want to save the trained model
-    test_data_path = 'TestDataset'  # Replace with your test dataset path
-
-    # Train and save the model
-    train_and_save_model(data_path, training_model_path)
-
-    # Test the model
-    test_model(training_model_path, test_data_path)

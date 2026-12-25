@@ -9,6 +9,9 @@ def predict(testimagepath,face_recognizer,names):
 
 	#if img is None:
 		#print("wrong path")
+	if img is None:
+		print("Could not read " + testimagepath)
+		return None
 	img=img.copy()
 
 	cropped_faces,coordinates=face_detection(testimagepath) #detect faces in test image
@@ -27,29 +30,35 @@ def predict(testimagepath,face_recognizer,names):
 		label,confidence=face_recognizer.predict(cropped_face)  #confidence is an integer returned by predict method which gives associated confidence (e.g. distance) for the predicted label.
 		cv.rectangle(img,(x, y),(x+ width, y + height),(0, 255, 0),2)  #draw a rectangle around detected face
 		cv.putText(img,str(names[label]),(x,y),cv.FONT_HERSHEY_PLAIN,1,(0,255,0),1) #put the correct label above the detected face
-return img
+	return img
 
 
+def main():
+	#train the data using all the images in the dataset
+	faces,labels=training("training-data")
+	if not faces:
+		print("No training faces found in training-data")
+		return
+
+	#LFBP Face Recognizer
+	face_recognizer=cv.face.LBPHFaceRecognizer_create()
+
+	#convert labels (list) to numpy array as LBPH Face Recognizer needs a numpy array as its second argument
+	labels=np.array(labels)
+	face_recognizer.train(faces,labels)
 
 
-#train the data using all the images in the dataset
-faces,labels=training("training-data")
+	testimagepath="test-data/1.jpeg"
 
-#LFBP Face Recognizer
-face_recognizer=cv.face.LBPHFaceRecognizer_create()
+	names={1:'Evans',2:'Hemsworth'} # a dictionary to store name associated with each label
+	predictedimg=predict(testimagepath,face_recognizer,names)
 
-#convert labels (list) to numpy array as LBPH Face Recognizer needs a numpy array as its second argument
-labels=np.array(labels)
-face_recognizer.train(faces,labels)
+	if predictedimg is not None:
+
+		cv.imshow('Recognized Faces',predictedimg)
+		cv.waitKey(0)
+		cv.destroyAllWindows()
 
 
-testimagepath="test-data/1.jpeg"
-
-names={1:'Evans',2:'Hemsworth'} # a dictionary to store name associated with each label
-predictedimg=predict(testimagepath,face_recognizer,names)
-
-if predictedimg is not None:
-
-	cv.imshow('Recognized Faces',predictedimg)
-	cv.waitKey(0)
-	cv.destroyAllWindows()
+if __name__ == "__main__":
+	main()

@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 recognizer = cv2.face.LBPHFaceRecognizer_create()
-detector = cv2.CascadeClassifier("haarcascade_frontalface_default.xml")
+detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
 def get_images_with_labels(path):
     face_samples = []
@@ -15,7 +15,8 @@ def get_images_with_labels(path):
         print(f"Error: Path '{path}' does not exist.")
         return [], []
 
-    image_paths = [os.path.join(path, f) for f in os.listdir(path)]
+    image_paths = [os.path.join(path, f) for f in os.listdir(path)
+                   if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
     
     for image_path in image_paths:
         try:
@@ -55,10 +56,12 @@ def test_model(model_path, test_data_path):
                 print(f"Predicted Label: {label}, True Label: {test_ids[i]}, Confidence: {confidence}")
 
                 # You can set a threshold for confidence to consider the prediction correct
-                if confidence < 70:  # Adjust the threshold as needed
+                if label == test_ids[i] and confidence < 70:  # Adjust the threshold as needed
                     correct_predictions += 1
 
-            accuracy = (correct_predictions / len except Exception as e:
+            accuracy = (correct_predictions / len(test_faces)) * 100
+            print(f"Accuracy: {accuracy:.2f}%")
+        except Exception as e:
             print(f"Error during prediction: {e}")
     else:
         print("No testing data found or an error occurred.")
@@ -73,5 +76,3 @@ if __name__ == "__main__":
 
     # Test the model
     test_model(training_model_path, test_data_path)
-(test_faces)) * 100
-            print(f"Accuracy: {accuracy:.2f}%")
