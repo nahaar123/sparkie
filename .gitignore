@@ -1,4 +1,5 @@
 # Face images and trained models are personal data: keep them out of Git
+attendance.csv
 Dataset/
 TestDataset/
 training-data/

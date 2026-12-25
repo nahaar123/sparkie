@@ -10,6 +10,7 @@ LBPH recogniser for identification.
 | `face_recognition_script.py` | Earlier function-based version of the same |
 | `prediction.py` | Labels the faces in a test image |
 | `facedetection.py` | Finds and crops faces for `prediction.py` |
+| `attendance.py` | Records recognised people in `attendance.csv` |
 
 ## Setup
 ```bash
@@ -33,9 +34,16 @@ python training.py      # train, save Dataset/training.xml and report accuracy
 python prediction.py    # show the test image with names on detected faces
 ```
 
+## Attendance
+`prediction.py` adds each recognised person to `attendance.csv` once per day, with the date, time, ID and
+name. Weak matches are labelled `Unknown` and not recorded. Adjust `MAX_DISTANCE` in `prediction.py`:
+lower values are stricter.
+
+Test the logging with `python -m unittest test_attendance`.
+
 ## Limits
-It recognises faces but does not yet record attendance. A face of someone not in the training data is
-still given the closest name, because `prediction.py` applies no confidence threshold.
+It reads one image at a time, not a live camera. It cannot tell a real face from a photo of one, and a
+stranger who resembles someone may still be matched, so check the records before relying on them.
 
 ## Privacy
 Face images are personal data. Get each person's consent and do not commit their images.

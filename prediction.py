@@ -2,6 +2,10 @@ import cv2 as cv
 import numpy as np
 from facedetection import face_detection
 from training import training 
+from attendance import mark_attendance
+
+# LBPH confidence is a distance: lower means a closer match. Tune this with your own photos.
+MAX_DISTANCE=70
 
 
 def predict(testimagepath,face_recognizer,names):
@@ -29,7 +33,14 @@ def predict(testimagepath,face_recognizer,names):
 
 		label,confidence=face_recognizer.predict(cropped_face)  #confidence is an integer returned by predict method which gives associated confidence (e.g. distance) for the predicted label.
 		cv.rectangle(img,(x, y),(x+ width, y + height),(0, 255, 0),2)  #draw a rectangle around detected face
-		cv.putText(img,str(names[label]),(x,y),cv.FONT_HERSHEY_PLAIN,1,(0,255,0),1) #put the correct label above the detected face
+		if label in names and confidence < MAX_DISTANCE:
+			name=names[label]
+			if mark_attendance(label,name):
+				print("Attendance marked for " + name)
+		else:
+			name="Unknown"
+
+		cv.putText(img,name,(x,y),cv.FONT_HERSHEY_PLAIN,1,(0,255,0),1) #put the correct label above the detected face
 	return img
 
 
