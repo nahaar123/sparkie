@@ -1,0 +1,15 @@
+# Face images and trained models are personal data: keep them out of Git
+attendance.csv
+Dataset/
+TestDataset/
+training-data/
+test-data/
+*.xml
+!haarcascade_frontalface_default.xml
+
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.env
+.DS_Store
